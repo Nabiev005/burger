@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="ky">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Burger House</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gradient-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .card-hover:hover::before {
+            left: 100%;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(255, 107, 53, 0.3);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite, float 6s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.9); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .rotate-in {
+            animation: rotateIn 0.6s ease-out;
+        }
+        
+        @keyframes rotateIn {
+            from {
+                transform: rotate(-180deg) scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: rotate(0deg) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .glow-effect {
+            position: relative;
+        }
+        
+        .glow-effect::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            padding: 2px;
+            background: linear-gradient(45deg, #ff6b35, #f7931e, #ff6b35);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            animation: glowRotate 2s linear infinite;
+        }
+        
+        @keyframes glowRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .menu-item-image {
+            transition: all 0.4s ease;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .menu-item-image:hover {
+            transform: scale(1.1) rotate(2deg);
+        }
+        
+        .loading-dots {
+            display: inline-block;
+        }
+        
+        .loading-dots::after {
+            content: '';
+            animation: loadingDots 1.5s infinite;
+        }
+        
+        @keyframes loadingDots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full bg-gray-50"><!-- Header -->
+  <header class="gradient-bg text-white shadow-lg">
+   <nav class="container mx-auto px-6 py-4">
+    <div class="flex justify-between items-center">
+     <h1 id="site-title" class="text-3xl font-bold">🍔 Burger House</h1>
+     <div class="hidden md:flex space-x-6"><a href="#menu" class="hover:text-yellow-200 transition-colors">Меню</a> <a href="#about" class="hover:text-yellow-200 transition-colors">Биз жөнүндө</a> <a href="#contact" class="hover:text-yellow-200 transition-colors">Байланыш</a>
+     </div><button id="cart-btn" class="bg-white text-orange-500 px-4 py-2 rounded-full font-semibold hover:bg-gray-100 transition-colors"> 🛒 Себет (<span id="cart-count">0</span>) </button>
+    </div>
+   </nav>
+  </header><!-- Hero Section -->
+  <section class="gradient-bg text-white py-20 relative overflow-hidden">
+   <div class="absolute inset-0 opacity-10">
+    <div class="absolute top-10 left-10 text-6xl animate-bounce">
+     🍔
+    </div>
+    <div class="absolute top-20 right-20 text-4xl animate-pulse">
+     🍟
+    </div>
+    <div class="absolute bottom-20 left-20 text-5xl animate-bounce" style="animation-delay: 1s;">
+     🥤
+    </div>
+    <div class="absolute bottom-10 right-10 text-3xl animate-pulse" style="animation-delay: 0.5s;">
+     🍕
+    </div>
+   </div>
+   <div class="container mx-auto px-6 text-center relative z-10">
+    <h2 id="hero-title" class="text-5xl md:text-6xl font-bold mb-6 pulse-animation">Эң жакшы бургерлер!</h2>
+    <p id="hero-subtitle" class="text-xl md:text-2xl mb-8 opacity-90 fade-in-up" style="animation-delay: 0.3s;">Таза продуктулардан жасалган, сүйүү менен даярдалган</p><button onclick="scrollToMenu()" class="bg-white text-orange-500 px-8 py-4 rounded-full text-lg font-semibold hover:bg-gray-100 transition-all transform hover:scale-105 bounce-in glow-effect" style="animation-delay: 0.6s;"> Меню көрүү 👇 </button>
+   </div>
+  </section><!-- Menu Section -->
+  <section id="menu" class="py-16 bg-white">
+   <div class="container mx-auto px-6">
+    <h2 id="menu-title" class="text-4xl font-bold text-center text-gray-800 mb-12">Биздин меню</h2>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="menu-items"><!-- Menu items will be populated by JavaScript -->
+    </div>
+   </div>
+  </section><!-- About Section -->
+  <section id="about" class="py-16 bg-gray-100">
+   <div class="container mx-auto px-6">
+    <div class="max-w-4xl mx-auto text-center">
+     <h2 class="text-4xl font-bold text-gray-800 mb-8">Биз жөнүндө</h2>
+     <p class="text-lg text-gray-600 mb-6">Burger House - бул сапаттуу жана даамдуу тамак-аш менен камсыз кылуучу ресторан. Биз ар бир бургерди сүйүү жана кам көрүү менен даярдайбыз.</p>
+     <div class="grid md:grid-cols-3 gap-8 mt-12">
+      <div class="text-center">
+       <div class="text-4xl mb-4">
+        🥩
+       </div>
+       <h3 class="text-xl font-semibold mb-2">Таза эт</h3>
+       <p class="text-gray-600">100% таза жана сапаттуу эт</p>
+      </div>
+      <div class="text-center">
+       <div class="text-4xl mb-4">
+        🍞
+       </div>
+       <h3 class="text-xl font-semibold mb-2">Жаңы нан</h3>
+       <p class="text-gray-600">Күн сайын жаңы бышырылган нан</p>
+      </div>
+      <div class="text-center">
+       <div class="text-4xl mb-4">
+        ⚡
+       </div>
+       <h3 class="text-xl font-semibold mb-2">Тез жеткирүү</h3>
+       <p class="text-gray-600">30 мүнөттө жеткирүү</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section><!-- Contact Section -->
+  <section id="contact" class="py-16 bg-white">
+   <div class="container mx-auto px-6">
+    <h2 class="text-4xl font-bold text-center text-gray-800 mb-12">Байланыш</h2>
+    <div class="max-w-2xl mx-auto text-center">
+     <div class="grid md:grid-cols-2 gap-8">
+      <div>
+       <h3 class="text-xl font-semibold mb-4">📍 Дарек</h3>
+       <p class="text-gray-600">Бишкек шаары, Чүй проспекти 123</p>
+      </div>
+      <div>
+       <h3 class="text-xl font-semibold mb-4">📞 Телефон</h3>
+       <p class="text-gray-600">+996 702 952 200</p>
+      </div>
+     </div>
+     <div class="mt-8">
+      <h3 class="text-xl font-semibold mb-4">⏰ Иш убактысы</h3>
+      <p class="text-gray-600">Дүйшөмбүдөн жекшенбиге: 10:00 - 23:00</p>
+     </div>
+    </div>
+   </div>
+  </section><!-- Cart Modal -->
+  <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+   <div class="flex items-center justify-center min-h-full p-4">
+    <div class="bg-white rounded-lg max-w-md w-full p-6 slide-in">
+     <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-bold">Сиздин себетиңиз</h3><button onclick="closeCart()" class="text-gray-500 hover:text-gray-700">✕</button>
+     </div>
+     <div id="cart-items" class="mb-4"><!-- Cart items will be populated here -->
+     </div>
+     <div class="border-t pt-4">
+      <div class="flex justify-between items-center mb-4"><span class="font-semibold">Жалпы сумма:</span> <span id="cart-total" class="font-bold text-lg">0 сом</span>
+      </div><button id="order-btn" onclick="showOrderForm()" class="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors"> Заказ берүү </button>
+     </div>
+    </div>
+   </div>
+  </div><!-- Order Form Modal -->
+  <div id="order-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+   <div class="flex items-center justify-center min-h-full p-4">
+    <div class="bg-white rounded-lg max-w-md w-full p-6 slide-in">
+     <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-bold">Заказ берүү</h3><button onclick="closeOrderForm()" class="text-gray-500 hover:text-gray-700">✕</button>
+     </div>
+     <form id="order-form" onsubmit="submitOrder(event)">
+      <div class="mb-4"><label for="customer-name" class="block text-sm font-medium text-gray-700 mb-2">Атыңыз</label> <input type="text" id="customer-name" name="customer-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+      </div>
+      <div class="mb-4"><label for="customer-phone" class="block text-sm font-medium text-gray-700 mb-2">Телефон номериңиз</label> <input type="tel" id="customer-phone" name="customer-phone" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+      </div>
+      <div class="mb-6">
+       <p class="text-sm text-gray-600">Жалпы сумма: <span id="order-total" class="font-semibold">0 сом</span></p>
+      </div><button type="submit" id="submit-order-btn" class="w-full bg-green-500 text-white py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors"> Заказды ырастоо </button>
+     </form>
+    </div>
+   </div>
+  </div><!-- Success Message -->
+  <div id="success-message" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg hidden z-50">
+   <div class="flex items-center"><span class="mr-2">✅</span> <span>Заказыңыз ийгиликтүү кабыл алынды!</span>
+   </div>
+  </div><!-- Loading Spinner -->
+  <div id="loading-spinner" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+   <div class="flex items-center justify-center min-h-full">
+    <div class="bg-white p-8 rounded-lg text-center slide-in">
+     <div class="relative">
+      <div class="animate-spin rounded-full h-16 w-16 border-4 border-orange-200 border-t-orange-500 mx-auto mb-4"></div>
+      <div class="absolute inset-0 flex items-center justify-center"><span class="text-2xl animate-pulse">🍔</span>
+      </div>
+     </div>
+     <p class="text-lg font-semibold text-gray-700">Заказ берилүүдө<span class="loading-dots"></span></p>
+     <p class="text-sm text-gray-500 mt-2">Сураныч күтө туруңуз</p>
+    </div>
+   </div>
+  </div>
+  <footer class="gradient-bg text-white py-8">
+   <div class="container mx-auto px-6 text-center">
+    <p>© 2025 Burger House. Бардык укуктар корголгон.</p>
+   </div>
+  </footer>
+  <script>
+        // Configuration object
+        const defaultConfig = {
+            site_title: "🍔 Burger House",
+            hero_title: "Эң жакшы бургерлер!",
+            hero_subtitle: "Таза продуктулардан жасалган, сүйүү менен даярдалган",
+            menu_title: "Биздин меню",
+            order_button_text: "Заказ берүү"
+        };
+
+        // Menu items data
+        const menuItems = [
+            {
+                id: 1,
+                name: "Классикалык бургер",
+                description: "Эт, салат, помидор, пияз, соус",
+                price: 250,
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop&crop=center"
+            },
+            {
+                id: 2,
+                name: "Чизбургер",
+                description: "Эт, сыр, салат, помидор, соус",
+                price: 280,
+                image: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&h=300&fit=crop&crop=center"
+            },
+            {
+                id: 3,
+                name: "Чикен бургер",
+                description: "Тоок эти, салат, помидор, майонез",
+                price: 270,
+                image: "https://images.unsplash.com/photo-1606755962773-d324e2dabd3f?w=400&h=300&fit=crop&crop=center"
+            },
+            {
+                id: 4,
+                name: "Фиш бургер",
+                description: "Балык, салат, помидор, тартар соусу",
+                price: 300,
+                image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400&h=300&fit=crop&crop=center"
+            },
+            {
+                id: 5,
+                name: "Вегги бургер",
+                description: "Көкөнүс котлетаси, салат, помидор",
+                price: 220,
+                image: "https://images.unsplash.com/photo-1525059696034-4967a729002e?w=400&h=300&fit=crop&crop=center"
+            },
+            {
+                id: 6,
+                name: "Дабл бургер",
+                description: "Эки котлета, сыр, салат, соус",
+                price: 350,
+                image: "https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400&h=300&fit=crop&crop=center"
+            }
+        ];
+
+        // Cart functionality
+        let cart = [];
+        let orderCount = 0;
+
+        // Data SDK handler
+        const dataHandler = {
+            onDataChanged(data) {
+                // Update order count display if needed
+                console.log('Orders updated:', data.length);
+            }
+        };
+
+        // Initialize Data SDK
+        async function initDataSdk() {
+            if (window.dataSdk) {
+                const result = await window.dataSdk.init(dataHandler);
+                if (!result.isOk) {
+                    console.error('Failed to initialize Data SDK');
+                }
+            }
+        }
+
+        // Element SDK implementation
+        async function onConfigChange(config) {
+            const siteTitle = config.site_title || defaultConfig.site_title;
+            const heroTitle = config.hero_title || defaultConfig.hero_title;
+            const heroSubtitle = config.hero_subtitle || defaultConfig.hero_subtitle;
+            const menuTitle = config.menu_title || defaultConfig.menu_title;
+            const orderButtonText = config.order_button_text || defaultConfig.order_button_text;
+
+            document.getElementById('site-title').textContent = siteTitle;
+            document.getElementById('hero-title').textContent = heroTitle;
+            document.getElementById('hero-subtitle').textContent = heroSubtitle;
+            document.getElementById('menu-title').textContent = menuTitle;
+            document.getElementById('order-btn').textContent = orderButtonText;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.primary_color || "#ff6b35",
+                        set: (value) => {
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["site_title", config.site_title || defaultConfig.site_title],
+                ["hero_title", config.hero_title || defaultConfig.hero_title],
+                ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+                ["menu_title", config.menu_title || defaultConfig.menu_title],
+                ["order_button_text", config.order_button_text || defaultConfig.order_button_text]
+            ]);
+        }
+
+        // Initialize Element SDK
+        async function initElementSdk() {
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange,
+                    mapToCapabilities,
+                    mapToEditPanelValues
+                });
+            }
+        }
+
+        // Render menu items
+        function renderMenu() {
+            const menuContainer = document.getElementById('menu-items');
+            menuContainer.innerHTML = '';
+
+            menuItems.forEach((item, index) => {
+                const menuCard = document.createElement('div');
+                menuCard.className = 'bg-white rounded-lg shadow-lg overflow-hidden card-hover fade-in-up';
+                menuCard.style.animationDelay = `${index * 0.1}s`;
+                menuCard.innerHTML = `
+                    <div class="relative">
+                        <img src="${item.image}" 
+                             alt="${item.name}" 
+                             class="w-full h-48 object-cover menu-item-image"
+                             onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yMDAgMTAwQzIyNy42MTQgMTAwIDI1MCAyMjIuMzg2IDI1MCAyNTBDMjUwIDI3Ny42MTQgMjI3LjYxNCAzMDAgMjAwIDMwMEMxNzIuMzg2IDMwMCAxNTAgMjc3LjYxNCAxNTAgMjUwQzE1MCAyMjIuMzg2IDE3Mi4zODYgMjAwIDIwMCAyMDBaIiBmaWxsPSIjRTVFN0VCIi8+CjxwYXRoIGQ9Ik0yMDAgMjIwQzIxNi41NjkgMjIwIDIzMCAyMzMuNDMxIDIzMCAyNTBDMjMwIDI2Ni41NjkgMjE2LjU2OSAyODAgMjAwIDI4MEMxODMuNDMxIDI4MCAxNzAgMjY2LjU2OSAxNzAgMjUwQzE3MCAyMzMuNDMxIDE4My40MzEgMjIwIDIwMCAyMjBaIiBmaWxsPSIjRkY2QjM1Ii8+Cjx0ZXh0IHg9IjIwMCIgeT0iMTgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjc3NDhGIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiPkZvdG8geXVrbGVubWFkaTwvdGV4dD4KPC9zdmc+'; this.alt='Фото жүктөлмөдү';">
+                        <div class="absolute top-2 right-2 bg-orange-500 text-white px-2 py-1 rounded-full text-sm font-semibold rotate-in">
+                            ${item.price} сом
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2 bounce-in" style="animation-delay: ${index * 0.1 + 0.2}s">${item.name}</h3>
+                        <p class="text-gray-600 mb-4">${item.description}</p>
+                        <button onclick="addToCart(${item.id})" 
+                                class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-lg font-semibold hover:from-orange-600 hover:to-red-600 transition-all transform hover:scale-105 glow-effect">
+                            🛒 Себетке кошуу
+                        </button>
+                    </div>
+                `;
+                menuContainer.appendChild(menuCard);
+            });
+        }
+
+        // Cart functions
+        function addToCart(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            if (item) {
+                const existingItem = cart.find(i => i.id === itemId);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ ...item, quantity: 1 });
+                }
+                updateCartDisplay();
+                showSuccessMessage('Продукт себетке кошулду!');
+            }
+        }
+
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const orderTotal = document.getElementById('order-total');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            cartCount.textContent = totalItems;
+            cartTotal.textContent = `${totalPrice} сом`;
+            orderTotal.textContent = `${totalPrice} сом`;
+
+            cartItems.innerHTML = '';
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center py-4">Себет бош</p>';
+            } else {
+                cart.forEach(item => {
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'flex justify-between items-center py-2 border-b';
+                    cartItem.innerHTML = `
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${item.name}</h4>
+                            <p class="text-sm text-gray-600">${item.quantity} x ${item.price} сом</p>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" 
+                                class="text-red-500 hover:text-red-700 ml-2">
+                            🗑️
+                        </button>
+                    `;
+                    cartItems.appendChild(cartItem);
+                });
+            }
+        }
+
+        function openCart() {
+            document.getElementById('cart-modal').classList.remove('hidden');
+        }
+
+        function closeCart() {
+            document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        function showOrderForm() {
+            if (cart.length === 0) {
+                showSuccessMessage('Себетиңиз бош!');
+                return;
+            }
+            closeCart();
+            document.getElementById('order-modal').classList.remove('hidden');
+        }
+
+        function closeOrderForm() {
+            document.getElementById('order-modal').classList.add('hidden');
+        }
+
+        // Order submission
+        async function submitOrder(event) {
+            event.preventDefault();
+            
+            if (cart.length === 0) {
+                showSuccessMessage('Себетиңиз бош!');
+                return;
+            }
+
+            const customerName = document.getElementById('customer-name').value;
+            const customerPhone = document.getElementById('customer-phone').value;
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const itemsText = cart.map(item => `${item.name} x${item.quantity}`).join(', ');
+
+            // Show loading
+            document.getElementById('loading-spinner').classList.remove('hidden');
+            document.getElementById('submit-order-btn').disabled = true;
+
+            try {
+                if (window.dataSdk) {
+                    const orderData = {
+                        id: `order_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                        customer_name: customerName,
+                        phone: customerPhone,
+                        items: itemsText,
+                        total: totalPrice,
+                        status: "Жаңы заказ",
+                        created_at: new Date().toISOString()
+                    };
+
+                    const result = await window.dataSdk.create(orderData);
+                    
+                    if (result.isOk) {
+                        // Clear cart and close modals
+                        cart = [];
+                        updateCartDisplay();
+                        closeOrderForm();
+                        showSuccessMessage('Заказыңыз ийгиликтүү кабыл алынды! Биз сиз менен байланышабыз.');
+                        
+                        // Reset form
+                        document.getElementById('order-form').reset();
+                    } else {
+                        showSuccessMessage('Заказ берүүдө ката кетти. Кайра аракет кылыңыз.');
+                    }
+                }
+            } catch (error) {
+                showSuccessMessage('Заказ берүүдө ката кетти. Кайра аракет кылыңыз.');
+            } finally {
+                // Hide loading
+                document.getElementById('loading-spinner').classList.add('hidden');
+                document.getElementById('submit-order-btn').disabled = false;
+            }
+        }
+
+        function showSuccessMessage(message) {
+            const successMsg = document.getElementById('success-message');
+            successMsg.querySelector('span:last-child').textContent = message;
+            successMsg.classList.remove('hidden');
+            successMsg.classList.add('bounce-in');
+            setTimeout(() => {
+                successMsg.classList.add('hidden');
+                successMsg.classList.remove('bounce-in');
+            }, 3000);
+        }
+
+        function scrollToMenu() {
+            document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Event listeners
+        document.getElementById('cart-btn').addEventListener('click', openCart);
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', async function() {
+            await initDataSdk();
+            await initElementSdk();
+            renderMenu();
+            updateCartDisplay();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'995ffbdda67678d3',t:'MTc2MTcxMjcxMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
